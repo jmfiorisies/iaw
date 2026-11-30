@@ -110,8 +110,6 @@ nav:
           - "UD6 · MariaDB y Git": unidades/ud06-1-bateria/
       - Prácticas:
           - "P2 · Radio Marea (UD4–UD6)": practicas/p2-radio-marea/
-      - Defensa:
-          - "P2 · Defensa de Radio Marea (30/11)": defensa/p2-radio-marea/
   - Referencia Tecnológica:
       - "Árbol tecnológico completo": https://jmfiorisies.github.io/tech/
       - "HTTP / TLS": https://jmfiorisies.github.io/tech/http-tls/
