@@ -101,6 +101,13 @@ nav:
       - "UD4 · Entorno PHP: Nginx + PHP-FPM": unidades/ud04.md
       - "UD5 · Python detrás de Nginx: Gunicorn + Flask": unidades/ud05.md
       - "UD6 · La base de datos (MariaDB) y la configuración en Git": unidades/ud06.md
+  - "2.ª Evaluación":
+      - "UD7 · WordPress: instalarlo bien": unidades/ud07.md
+      - "UD8 · WordPress: administrarlo con WP-CLI": unidades/ud08.md
+      - "UD9 · Un espacio de trabajo con un solo login": unidades/ud09.md
+      - "UD10 · La nube pública: la cuenta de AWS de la empresa": unidades/ud10.md
+      - "UD11 · Docker por dentro: la web de la empresa en una imagen tuya": unidades/ud11.md
+      - "UD12 · CI/CD con Jenkins: del git push a producción": unidades/ud12.md
   # Baterías y prácticas: CIFRADAS con la contraseña del curso (los originales están en Organización,
   # web-protegida/iaw). Se regeneran con Organizacion/web-protegida/publicar.sh IAW
   - 🏋️ Practicar (con contraseña):
@@ -108,6 +115,11 @@ nav:
           - "UD4 · PHP con Nginx y PHP-FPM": unidades/ud04-1-bateria/
           - "UD5 · Python con Nginx y Gunicorn": unidades/ud05-1-bateria/
           - "UD6 · MariaDB y Git": unidades/ud06-1-bateria/
+          - "UD7 · WordPress y DokuWiki": unidades/ud07-1-bateria/
+          - "UD8 · WordPress con WP-CLI": unidades/ud08-1-bateria/
+          - "UD9 · Nextcloud y Keycloak: un solo login": unidades/ud09-1-bateria/
+          - "UD10 · La cuenta de AWS, en un script": unidades/ud10-1-bateria/
+          - "UD11 · La web del club, en contenedores": unidades/ud11-1-bateria/
       - Prácticas:
           - "P2 · Radio Marea (UD4–UD6)": practicas/p2-radio-marea/
   - Referencia Tecnológica:
@@ -115,6 +127,16 @@ nav:
       - "HTTP / TLS": https://jmfiorisies.github.io/tech/http-tls/
       - "Apache": https://jmfiorisies.github.io/tech/apache/
       - "Nginx": https://jmfiorisies.github.io/tech/nginx/
+      - "PHP-FPM": https://jmfiorisies.github.io/tech/php-fpm/
+      - "MariaDB": https://jmfiorisies.github.io/tech/mariadb/
+      - "Python (Flask / Gunicorn)": https://jmfiorisies.github.io/tech/python/
+      - "WordPress": https://jmfiorisies.github.io/tech/wordpress/
+      - "WP-CLI": https://jmfiorisies.github.io/tech/wp-cli/
+      - "Nextcloud": https://jmfiorisies.github.io/tech/nextcloud/
+      - "OpenSSL / PKI": https://jmfiorisies.github.io/tech/openssl-pki/
+      - "OpenLDAP & Kerberos": https://jmfiorisies.github.io/tech/ldap-kerberos/
+      - "Git": https://jmfiorisies.github.io/tech/git/
+      - "GitHub Actions": https://jmfiorisies.github.io/tech/github-actions/
       - "Docker": https://jmfiorisies.github.io/tech/docker/
   - "🏠 Portal docente": https://jmfiorisies.github.io/
 

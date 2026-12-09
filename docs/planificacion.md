@@ -23,9 +23,9 @@ evaluación** se evalúa cada una. Los criterios son los de la programación del
 
 | UD | Unidad | RA | Criterios |
 |:-:|---|:-:|---|
-| UD7 | WordPress: instalarlo bien | RA2 | a, b, c, d, e, f |
-| UD8 | WordPress: administrarlo con WP-CLI | RA2 + RA3 | g, h (RA2) · a-i (RA3) |
-| UD9 | Espacio de trabajo con un solo login (ofimática web) | RA4 | por confirmar |
-| UD10 | La nube pública: AWS | RA6 (ampliación) | por confirmar |
-| UD11 | Docker por dentro | RA6 (ampliación) | e, f |
-| UD12 | CI/CD con Jenkins (despliegue en AWS) | RA6 (ampliación) | g |
+| UD7 | WordPress: instalarlo bien | RA2 | a, b, c, d, e, f, g |
+| UD8 | WordPress: administrarlo con WP-CLI | RA3 | a, b, c, e, f, g |
+| UD9 | Espacio de trabajo con un solo login (ofimática web) | RA4 | a, b, c |
+| UD10 | La nube pública: AWS | RA4 | e, g |
+| UD11 | Docker por dentro | RA7 | a, b, c, d |
+| UD12 | CI/CD con Jenkins (despliegue en AWS) | RA7 | f |
