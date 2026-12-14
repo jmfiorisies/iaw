@@ -1,0 +1,1209 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UD7 · WordPress: instalarlo bien</title>
+<style>
+  :root {
+    --iaw: #34a853; --iaw-oscuro: #1e7e34; --azul: #1a73e8; --rojo: #d93025; --ambar: #f9ab00; --morado: #8430ce;
+    --texto: #202124; --suave: #5f6368; --borde: #dadce0; --fondo: #fff; --gris: #f1f3f4;
+    --azul-claro: #e8f0fe; --verde-claro: #e6f4ea; --rojo-claro: #fce8e6; --ambar-claro: #fef7e0; --morado-claro: #f3e8fd;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 18px/1.45 system-ui, "Segoe UI", sans-serif; color: var(--texto); background: var(--fondo); }
+  header { background: var(--iaw); color: #fff; padding: 10px 20px; display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; position: sticky; top: 0; z-index: 15; }
+  header h1 { font-size: 20px; margin: 0; }
+  nav { display: flex; flex-wrap: wrap; gap: 6px; }
+  nav button { font: inherit; font-size: 15px; border: 0; border-radius: 16px; padding: 4px 12px; background: rgb(255 255 255 / .22); color: #fff; cursor: pointer; }
+  nav button[aria-current="true"] { background: #fff; color: var(--iaw-oscuro); font-weight: 700; }
+  main { max-width: 1400px; margin: 0 auto; padding: 14px 20px 40px; }
+  section[hidden] { display: none; }
+  .titulo { display: flex; align-items: baseline; gap: 16px; }
+  .titulo .boton { margin-left: auto; }
+  h2 { margin: 4px 0 2px; font-size: 28px; }
+  h3 { margin: 0 0 8px; font-size: 16px; color: var(--suave); text-transform: uppercase; letter-spacing: .03em; }
+  .diapo { color: var(--suave); font-size: 15px; margin: 0 0 8px; }
+  .idea { background: var(--gris); border-left: 6px solid var(--iaw); padding: 8px 14px; margin: 8px 0 14px; border-radius: 4px; }
+  .dos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+  .dos.ancho-izq { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+  .panel { border: 1px solid var(--borde); border-radius: 8px; padding: 12px 14px; }
+  .registro { font: 15px/1.5 ui-monospace, Consolas, monospace; min-height: 80px; max-height: 300px; overflow: auto; margin: 0; padding: 0; list-style: none; }
+  .registro li { padding: 2px 6px; border-radius: 4px; }
+  .registro li + li { margin-top: 2px; }
+  .registro .bien { background: var(--verde-claro); } .registro .mal { background: var(--rojo-claro); color: #a50e0e; }
+  .registro .info { background: var(--azul-claro); } .registro .ojo { background: var(--ambar-claro); }
+  .opciones { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 10px 0; font-size: 17px; align-items: center; }
+  button, input, select, textarea { font: inherit; }
+  .boton { border: 1px solid var(--borde); background: #fff; border-radius: 6px; padding: 6px 14px; cursor: pointer; }
+  .boton:hover { background: var(--gris); }
+  .boton.primario { background: var(--iaw); border-color: var(--iaw); color: #fff; }
+  .boton.primario:hover { background: var(--iaw-oscuro); }
+  .boton.peligro { border-color: var(--rojo); color: #a50e0e; }
+  .boton:disabled { opacity: .45; cursor: default; }
+  code, .mono { font-family: ui-monospace, Consolas, monospace; font-size: .92em; }
+  pre { background: #202124; color: #e8eaed; padding: 10px 14px; border-radius: 6px; overflow: auto; font-size: 16px; margin: 6px 0; white-space: pre-wrap; }
+  .tapado { color: #fdd663; letter-spacing: -1px; }
+  .nota { font-size: 15px; color: var(--suave); margin: 6px 0 0; }
+  .aparece { animation: aparece .35s ease-out; }
+  @keyframes aparece { from { transform: translateY(-6px); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes tiembla { 0%, 100% { transform: none; } 20% { transform: translateX(-8px); } 40% { transform: translateX(8px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(5px); } }
+  .tiembla { animation: tiembla .45s; }
+  .brilla { box-shadow: 0 0 0 5px rgb(249 171 0 / .55) !important; }
+  .ficha-vuela { position: fixed; z-index: 30; pointer-events: none; font: 600 15px ui-monospace, Consolas, monospace; padding: 5px 10px; border-radius: 6px; background: var(--azul); color: #fff; box-shadow: 0 6px 18px rgb(0 0 0 / .3); white-space: nowrap; }
+  .ficha-vuela.vuelta { background: var(--iaw); }
+  .ficha-vuela.error { background: var(--rojo); }
+  .ficha-vuela.foto { background: #fff; color: var(--texto); border: 2px solid var(--borde); font-size: 22px; }
+
+  /* Cadena de cajas: navegador → nginx → php → db */
+  .cadena { display: flex; align-items: stretch; gap: 0; margin: 10px 0; }
+  .caja { flex: 1; border: 3px solid var(--borde); border-radius: 10px; padding: 10px; text-align: center; background: #fff; transition: box-shadow .3s, background .3s, border-color .3s; min-height: 110px; }
+  .caja b { display: block; font-size: 20px; }
+  .caja small { display: block; color: var(--suave); font-size: 14px; }
+  .caja .icono { font-size: 34px; line-height: 1.2; }
+  .flecha { align-self: center; font-size: 30px; color: var(--suave); padding: 0 6px; }
+  .caja.c-nav { border-color: var(--azul); } .caja.c-nginx { border-color: #009639; } .caja.c-php { border-color: #777bb4; } .caja.c-db { border-color: #c0765a; }
+  .caja.activa { background: var(--ambar-claro); box-shadow: 0 0 0 6px rgb(249 171 0 / .45); }
+  .caja.cae { background: var(--rojo-claro); }
+
+  /* 2 · pila */
+  #pila { display: flex; flex-direction: column-reverse; gap: 8px; max-width: 760px; margin: 10px auto; }
+  .capa { border-radius: 10px; padding: 12px 18px; color: #fff; display: flex; justify-content: space-between; align-items: center; font-size: 20px; }
+  .capa small { font-size: 15px; opacity: .9; }
+  .capa.db { background: #c0765a; } .capa.php { background: #777bb4; } .capa.nginx { background: #009639; }
+  .capa.wp { background: #21759b; border: 3px dashed #fff; transform: translateY(-260px); opacity: 0; transition: transform .8s cubic-bezier(.3,1.4,.5,1), opacity .4s; }
+  .capa.wp.cae { transform: none; opacity: 1; }
+
+  /* 3 · CMS */
+  .archivos { display: flex; flex-wrap: wrap; gap: 6px; }
+  .archivo { width: 92px; height: 70px; border: 2px solid var(--borde); border-radius: 6px; font: 12px ui-monospace, monospace; padding: 4px; background: #fff; position: relative; }
+  .archivo .menu { display: block; height: 10px; background: var(--azul); border-radius: 2px; margin-bottom: 4px; transition: background .3s; }
+  .archivo.hecho .menu { background: var(--iaw); }
+  .contador { font-size: 40px; font-weight: 800; color: var(--rojo); }
+  .web-previa { border: 2px solid var(--borde); border-radius: 8px; overflow: hidden; transition: all .4s; }
+  .web-previa .cab { padding: 10px 14px; color: #fff; background: #111; font-weight: 700; transition: background .4s; }
+  .web-previa .cuerpo { padding: 12px 14px; min-height: 120px; transition: background .4s, font-family .4s; }
+  .web-previa .noticia { border-bottom: 1px solid var(--borde); padding: 6px 0; }
+  .web-previa .noticia b { display: block; }
+  .capas-cms { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+  .capas-cms div { border-radius: 8px; padding: 8px; text-align: center; font-size: 16px; }
+
+  /* 4 · carpetas */
+  .arbol { font: 20px/1.9 ui-monospace, Consolas, monospace; list-style: none; margin: 0; padding: 0; }
+  .arbol ul { list-style: none; padding-left: 32px; margin: 0; }
+  .arbol button { font: inherit; border: 2px solid transparent; background: none; padding: 0 8px; border-radius: 6px; cursor: pointer; }
+  .arbol button:hover { background: var(--gris); }
+  .arbol button.sel { border-color: var(--iaw); background: var(--verde-claro); }
+  .arbol button.nucleo { color: #5f6368; }
+  .arbol button.tuyo { color: var(--iaw-oscuro); font-weight: 700; }
+  .arbol button.llave { color: #b06000; font-weight: 700; }
+  .arbol button.cerrar { color: var(--rojo); }
+  .arbol button.copia { background: var(--ambar-claro); border-color: var(--ambar); }
+  .arbol button.renueva { animation: renueva .9s; }
+  @keyframes renueva { 0% { background: #fff; } 40% { background: var(--azul); color: #fff; } 100% { background: none; } }
+  #f-ficha { min-height: 240px; font-size: 19px; }
+  #f-ficha .sello { display: inline-block; font-weight: 700; padding: 4px 12px; border-radius: 14px; color: #fff; margin: 4px 0 10px; }
+
+  /* 5–7 · instalar */
+  .pasos { display: flex; gap: 8px; margin: 8px 0 12px; }
+  .pasos button { flex: 1; border: 2px solid var(--borde); background: #fff; border-radius: 10px; padding: 8px; cursor: pointer; font-size: 17px; }
+  .pasos button[aria-current="true"] { border-color: var(--iaw); background: var(--verde-claro); font-weight: 700; }
+  .bases { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0; }
+  .base { width: 150px; border: 3px solid var(--borde); border-radius: 12px 12px 30px 30px; padding: 10px; text-align: center; font: 600 16px ui-monospace, monospace; background: #fff; transition: background .3s, border-color .3s; }
+  .base .icono { font-size: 30px; display: block; }
+  .base.robada { background: var(--rojo-claro); border-color: var(--rojo); }
+  .base.segura { background: var(--verde-claro); border-color: var(--iaw); }
+  .llavero { font-size: 46px; cursor: default; }
+  .asistente { max-width: 560px; border: 1px solid var(--borde); border-radius: 8px; padding: 14px; background: #f6f7f7; }
+  .asistente label { display: grid; grid-template-columns: 220px 1fr; gap: 10px; align-items: center; margin: 6px 0; font-size: 17px; }
+  .asistente input, .asistente select { padding: 4px 8px; border: 1px solid #8c8f94; border-radius: 4px; }
+  .msg-wp { margin-top: 10px; padding: 10px 14px; border-left: 4px solid; background: #fff; }
+  .msg-wp.mal { border-color: var(--rojo); } .msg-wp.bien { border-color: var(--iaw); }
+  .tablas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .tablas span { font: 14px ui-monospace, monospace; padding: 3px 8px; border-radius: 4px; background: #c0765a; color: #fff; }
+  .permisos { display: flex; gap: 6px; font: 700 30px ui-monospace, monospace; margin: 8px 0; }
+  .permisos span { width: 44px; text-align: center; border-radius: 6px; padding: 4px 0; background: var(--gris); }
+  .permisos span.peligro { background: var(--rojo-claro); color: var(--rojo); }
+  .permisos span.sep { background: none; width: 14px; }
+  .barra-dir { font: 18px ui-monospace, monospace; padding: 8px 14px; border: 2px solid var(--borde); border-radius: 20px; background: #fff; transition: border-color .3s; }
+
+  /* 8 · 404 */
+  .casillas { display: flex; gap: 10px; margin: 10px 0; }
+  .casilla { flex: 1; border: 3px solid var(--borde); border-radius: 10px; padding: 10px; text-align: center; font: 600 18px ui-monospace, monospace; background: #fff; transition: all .3s; }
+  .casilla small { display: block; font: 14px system-ui, sans-serif; color: var(--suave); margin-top: 4px; }
+  .casilla.mira { border-color: var(--ambar); background: var(--ambar-claro); }
+  .casilla.no { border-color: var(--rojo); background: var(--rojo-claro); }
+  .casilla.si { border-color: var(--iaw); background: var(--verde-claro); }
+  .respuesta { font: 700 24px ui-monospace, monospace; padding: 14px; border-radius: 8px; min-height: 80px; text-align: center; background: var(--gris); }
+  .respuesta.mal { background: var(--rojo-claro); color: #a50e0e; } .respuesta.bien { background: var(--verde-claro); color: var(--iaw-oscuro); }
+  .respuesta small { display: block; font: 15px system-ui, sans-serif; color: var(--suave); }
+
+  /* 9 · 413 */
+  .puertas { display: flex; align-items: center; gap: 14px; margin: 14px 0; }
+  .puerta { flex: 1; border: 4px solid; border-radius: 12px; padding: 10px; text-align: center; min-height: 150px; transition: background .3s; }
+  .puerta.p-nginx { border-color: #009639; } .puerta.p-php { border-color: #777bb4; } .puerta.p-wp { border-color: #21759b; }
+  .puerta .hueco { margin: 8px auto; height: 18px; border-radius: 9px; background: #202124; transition: width .5s; }
+  .puerta.choca { background: var(--rojo-claro); }
+  .puerta.pasa { background: var(--verde-claro); }
+  .puerta select { font-size: 17px; }
+
+  /* 10 · personalizar */
+  .escritorio { display: grid; grid-template-columns: 200px 1fr; border: 1px solid var(--borde); border-radius: 8px; overflow: hidden; min-height: 300px; }
+  .escritorio aside { background: #1d2327; color: #f0f0f1; padding: 8px 0; }
+  .escritorio aside button { display: block; width: 100%; text-align: left; border: 0; background: none; color: inherit; padding: 8px 14px; cursor: pointer; font-size: 17px; }
+  .escritorio aside button.sel { background: #2271b1; }
+  .escritorio .zona-wp { padding: 12px 16px; background: #f0f0f1; }
+  .plugin { display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 8px 12px; border: 1px solid var(--borde); margin: 6px 0; border-radius: 4px; }
+  .temas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .tema { border: 3px solid var(--borde); border-radius: 6px; padding: 6px; cursor: pointer; background: #fff; text-align: center; font-size: 14px; }
+  .tema.sel { border-color: #2271b1; }
+  .tema i { display: block; height: 50px; border-radius: 4px; margin-bottom: 4px; }
+  .critico { font: 22px Georgia, serif; text-align: center; padding: 30px; background: #fff; }
+
+  /* 11 · dentro */
+  .usuarios { display: flex; gap: 12px; margin: 8px 0; }
+  .usuario { border: 3px solid var(--borde); border-radius: 10px; padding: 10px 16px; cursor: pointer; background: #fff; font-size: 18px; text-align: center; }
+  .usuario.sel { border-color: var(--iaw); background: var(--verde-claro); }
+  .usuario .icono { font-size: 34px; display: block; }
+  .menu-wp { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .menu-wp button { border: 1px solid #2c3338; background: #1d2327; color: #fff; border-radius: 4px; padding: 6px 12px; cursor: pointer; font-size: 16px; transition: opacity .3s; }
+  .menu-wp button.oculto { opacity: .15; text-decoration: line-through; }
+  .config { font: 16px/1.7 ui-monospace, monospace; background: #202124; color: #e8eaed; border-radius: 6px; padding: 8px 0; }
+  .config div { padding: 0 14px; }
+  .config .com { color: #9aa0a6; }
+  .config .nueva { background: #2d3a2f; color: #81c995; }
+  .config .nueva.inutil { background: #4a2a28; color: #f28b82; }
+
+  /* 12 · fuera */
+  .muro { display: grid; grid-template-columns: 1fr 120px 1fr; gap: 10px; align-items: stretch; }
+  .cola { display: flex; flex-direction: column; gap: 8px; }
+  .cola button { text-align: left; font: 600 16px ui-monospace, monospace; border: 2px solid var(--borde); border-radius: 8px; padding: 8px 10px; background: #fff; cursor: pointer; }
+  .cola button.malo { border-color: #f28b82; }
+  .portero { border-radius: 12px; background: #009639; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-size: 15px; padding: 6px; transition: background .3s; }
+  .portero .icono { font-size: 54px; }
+  .portero.abierto { background: #9aa0a6; }
+  .portero.rebota { animation: tiembla .45s; }
+
+  /* 13 · DokuWiki */
+  .tipos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 8px 0 14px; }
+  .tipo { border: 2px solid var(--borde); border-radius: 10px; padding: 10px; text-align: center; font-size: 16px; }
+  .tipo .icono { font-size: 34px; display: block; }
+  .almacen { min-height: 170px; border: 2px dashed var(--borde); border-radius: 10px; padding: 10px; }
+  .fila-tabla { font: 15px ui-monospace, monospace; display: grid; grid-template-columns: 50px 1fr 160px; border-bottom: 1px solid var(--borde); padding: 3px 0; }
+  .fila-tabla.cab { font-weight: 700; background: #c0765a; color: #fff; padding: 3px 6px; }
+  .fichero-txt { display: inline-block; margin: 4px; padding: 8px 10px; border: 2px solid var(--borde); border-radius: 4px 14px 4px 4px; font: 14px ui-monospace, monospace; background: #fffbe6; }
+
+  /* 14 · laboratorio */
+  .checks { list-style: none; margin: 0; padding: 0; font: 17px/1.6 ui-monospace, monospace; background: #202124; color: #e8eaed; border-radius: 8px; padding: 10px 14px; }
+  .checks li.grupo { color: #9aa0a6; }
+  .checks .x { color: #f28b82; } .checks .v { color: #81c995; }
+  .checks .pista { color: #fdd663; display: block; padding-left: 2em; font-size: 15px; }
+  .marcador { font-size: 64px; font-weight: 800; color: var(--iaw); text-align: center; line-height: 1; }
+  .ordenes code { display: block; background: var(--gris); padding: 6px 10px; border-radius: 6px; margin: 6px 0; font-size: 17px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>IAW · UD7 · WordPress: instalarlo bien</h1>
+  <nav id="pestanas"></nav>
+</header>
+<main>
+
+<!-- ============ 2 · Dónde estamos ============ -->
+<section id="s2" data-n="2" data-nombre="Pila">
+  <div class="titulo"><div><p class="diapo">Diapositiva 2</p><h2>Dónde estamos: WordPress va encima de lo que ya sabes</h2></div><button class="boton" data-accion="reiniciar">↺ Reiniciar</button></div>
+  <div class="idea">WordPress <strong>no trae servidor</strong>: son ficheros PHP. Necesita las tres piezas que ya montasteis: Nginx (UD3), PHP-FPM (UD4) y MariaDB (UD6).</div>
+  <div class="dos">
+    <div>
+      <div id="pila">
+        <div class="capa db"><span>🗄️ MariaDB 11.4 <small>· contenedor db · UD6</small></span><small>las entradas, los usuarios, los ajustes</small></div>
+        <div class="capa php"><span>🐘 PHP-FPM 8.3 <small>· contenedor php · UD4</small></span><small>ejecuta los .php</small></div>
+        <div class="capa nginx"><span>🟩 Nginx <small>· contenedor nginx · UD3</small></span><small>HTTPS en :8450</small></div>
+        <div class="capa wp" id="p-wp"><span>📰 WordPress 7.1 <small>· www/gaceta</small></span><small>«La Gaceta del Barrio»</small></div>
+      </div>
+      <div class="opciones">
+        <button class="boton primario" data-accion="pila-wp">📰 Poner WordPress</button>
+        <button class="boton" data-accion="pila-quitar">Quitar una pieza…</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Qué pasa</h3>
+      <ul class="registro" id="p-reg"></ul>
+      <p class="nota">El caso: la asociación de vecinos quiere un periódico del barrio que puedan escribir ellos, sin saber HTML.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3 · Qué resuelve un CMS ============ -->
+<section id="s3" data-n="3" data-nombre="CMS" hidden>
+  <div class="titulo"><div><p class="diapo">Diapositiva 3</p><h2>Qué problema resuelve un CMS</h2></div><button class="boton" data-accion="reiniciar">↺ Reiniciar</button></div>
+  <div class="idea">Sin CMS, cada noticia es un fichero HTML y el menú está copiado en todos. Con un CMS, tres cosas separadas: <strong>contenido</strong> (un formulario), <strong>diseño</strong> (el tema) y <strong>funciones</strong> (los plugins).</div>
+  <div class="dos">
+    <div class="panel">
+      <h3>❌ Sin CMS: 100 ficheros HTML</h3>
+      <div class="archivos" id="c-archivos"></div>
+      <div class="opciones">
+        <button class="boton peligro" data-accion="cms-menu">Añadir «Fiestas» al menú</button>
+        <span>Ficheros por editar: <span class="contador" id="c-cuenta">0</span></span>
+      </div>
+      <p class="nota" id="c-nota">Y la vecina que escribe las noticias tendría que saber HTML y subirlas por SFTP.</p>
+    </div>
+    <div class="panel">
+      <h3>✅ Con CMS: un formulario</h3>
+      <div class="opciones">
+        <input id="c-titulo" size="28" value="La biblioteca abre por la tarde">
+        <button class="boton primario" data-accion="cms-publicar">Publicar</button>
+        <button class="boton" data-accion="cms-tema">🎨 Cambiar el tema</button>
+        <button class="boton" data-accion="cms-plugin">🔌 Activar un plugin</button>
+      </div>
+      <div class="web-previa" id="c-web">
+        <div class="cab" id="c-cab">La Gaceta del Barrio · Inicio · Noticias</div>
+        <div class="cuerpo" id="c-cuerpo">
+          <div class="noticia"><b>Hola, mundo</b>La primera entrada de WordPress.</div>
+        </div>
+      </div>
+      <div class="capas-cms">
+        <div style="background:var(--azul-claro)">📝 Contenido<br><small>en la base de datos</small></div>
+        <div style="background:var(--morado-claro)">🎨 Diseño<br><small>wp-content/themes</small></div>
+        <div style="background:var(--ambar-claro)">🔌 Funciones<br><small>wp-content/plugins</small></div>
+      </div>
+    </div>
+  </div>
+  <p class="nota">Pregunta para la clase: <strong>¿Moodle es un CMS?</strong></p>
+</section>
+
+<!-- ============ 4 · Carpetas ============ -->
+<section id="s4" data-n="4" data-nombre="Carpetas" hidden>
+  <div class="titulo"><div><p class="diapo">Diapositiva 4</p><h2>Las carpetas de WordPress</h2></div><button class="boton" data-accion="reiniciar">↺ Reiniciar</button></div>
+  <div class="idea">Instalar = descomprimir el <code>.tar.gz</code> en la carpeta de la web. El <strong>núcleo</strong> no se toca (se actualiza); <strong>lo tuyo</strong> está en <code>wp-content/</code>. Pulsa cada carpeta.</div>
+  <div class="dos">
+    <div class="panel">
+      <ul class="arbol">
+        <li>📁 <b>www/gaceta/</b>
+          <ul>
+            <li><button data-accion="carpeta" data-c="index">📄 index.php</button></li>
+            <li><button class="llave" data-accion="carpeta" data-c="config">🔑 wp-config.php</button></li>
+            <li><button data-accion="carpeta" data-c="sample">📄 wp-config-sample.php</button></li>
+            <li><button class="nucleo" data-accion="carpeta" data-c="admin">📁 wp-admin/</button></li>
+            <li><button class="nucleo" data-accion="carpeta" data-c="includes">📁 wp-includes/</button></li>
+            <li><button class="tuyo" data-accion="carpeta" data-c="content">📁 wp-content/</button>
+              <ul>
+                <li><button class="tuyo" data-accion="carpeta" data-c="themes">📁 themes/</button></li>
+                <li><button class="tuyo" data-accion="carpeta" data-c="plugins">📁 plugins/</button></li>
+                <li><button class="tuyo" data-accion="carpeta" data-c="uploads">📁 uploads/</button></li>
+              </ul>
+            </li>
+            <li><button class="cerrar" data-accion="carpeta" data-c="xmlrpc">📄 xmlrpc.php</button></li>
+            <li><button class="cerrar" data-accion="carpeta" data-c="readme">📄 readme.html</button></li>
+          </ul>
+        </li>
+      </ul>
+      <div class="opciones">
+        <button class="boton primario" data-accion="carpeta-actualizar">⬆️ Actualizar WordPress</button>
+        <button class="boton" data-accion="carpeta-copia">💾 ¿Qué guardo en una copia?</button>
+      </div>
+    </div>
+    <div class="panel" id="f-ficha"><h3>Pulsa una carpeta o un fichero</h3></div>
+  </div>
+</section>
+
+<!-- ============ 5–7 · Instalar en tres pasos ============ -->
+<section id="s5" data-n="5–7" data-nombre="Instalar" hidden>
+  <div class="titulo"><div><p class="diapo">Diapositivas 5, 6 y 7</p><h2>Instalar en tres pasos</h2></div><button class="boton" data-accion="reiniciar">↺ Reiniciar</button></div>
+  <div class="cadena" id="i-cadena">
+    <div class="caja c-nav" data-c="nav"><span class="icono">🧑‍💻</span><b>Navegador</b><small>https://gaceta.localhost:8450</small></div>
+    <div class="flecha">→</div>
+    <div class="caja c-nginx" data-c="nginx"><span class="icono">🟩</span><b>nginx</b><small>HTTPS :8450</small></div>
+    <div class="flecha">→</div>
+    <div class="caja c-php" data-c="php"><span class="icono">🐘</span><b>php</b><small>PHP-FPM · php:9000</small></div>
+    <div class="flecha">→</div>
+    <div class="caja c-db" data-c="db"><span class="icono">🗄️</span><b>db</b><small>MariaDB · red «interna»</small></div>
+  </div>
+  <div class="opciones"><button class="boton" data-accion="viaje">▶ El viaje de una petición</button><span class="nota" id="i-viaje"></span></div>
+  <div class="pasos">
+    <button aria-current="true" data-accion="paso" data-p="1">1 · La base y su usuario <small>(diap. 5)</small></button>
+    <button data-accion="paso" data-p="2">2 · El asistente <small>(diap. 6)</small></button>
+    <button data-accion="paso" data-p="3">3 · Dos cuidados al terminar <small>(diap. 7)</small></button>
+  </div>
+
+  <div class="paso-cont" data-p="1">
+    <div class="dos ancho-izq">
+      <div class="panel">
+        <h3>¿Con qué llave entra WordPress en MariaDB?</h3>
+        <div class="opciones">
+          <label><input type="radio" name="llave" value="root" checked> 🗝️ La de <code>root</code> (abre todo)</label>
+          <label><input type="radio" name="llave" value="app"> 🔑 La de <code>gaceta_app</code> (solo su base)</label>
+        </div>
+        <div class="bases">
+          <div class="base" data-b="gaceta"><span class="icono">🗄️</span>gaceta</div>
+          <div class="base" data-b="otra"><span class="icono">🗄️</span>nominas</div>
+          <div class="base" data-b="otra"><span class="icono">🗄️</span>alumnado</div>
+          <div class="base" data-b="otra"><span class="icono">🗄️</span>mysql</div>
+        </div>
+        <button class="boton peligro" data-accion="robo">🦹 Un plugin con fallo: roban la llave</button>
+      </div>
+      <div class="panel">
+        <h3>En SQL, la idea</h3>
+<pre>CREATE DATABASE gaceta …;
+CREATE USER 'gaceta_app'@'%' …;
+GRANT ALL PRIVILEGES ON <span class="tapado">▒▒▒▒▒▒▒▒</span> TO 'gaceta_app'@'%';</pre>
+        <p class="nota">¿Dónde va el permiso: en <code>*.*</code> o en otra cosa? Pregunta: <strong>¿por qué no root?</strong></p>
+        <ul class="registro" id="i-reg1"></ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="paso-cont" data-p="2" hidden>
+    <div class="dos">
+      <div class="asistente">
+        <label>Nombre de la base de datos <input id="i-base" value="gaceta"></label>
+        <label>Nombre de usuario <input id="i-usu" value="gaceta_app"></label>
+        <label>Contraseña <input id="i-clave" type="password" value="contraseña"></label>
+        <label>Servidor de la base de datos <select id="i-servidor"><option>localhost</option><option>db</option></select></label>
+        <label>Prefijo de tabla <select id="i-prefijo"><option>wp_</option><option>gz_</option></select></label>
+        <button class="boton primario" data-accion="asistente">Enviar</button>
+        <div id="i-msg"></div>
+      </div>
+      <div class="panel">
+        <h3>Desde PHP, «localhost» es…</h3>
+        <div class="bases" id="i-localhost">
+          <div class="base" id="i-b-php"><span class="icono">🐘</span>php<br><small>(aquí no hay MariaDB)</small></div>
+          <div class="base" id="i-b-db"><span class="icono">🗄️</span>db</div>
+        </div>
+        <ul class="registro" id="i-reg2"></ul>
+        <p class="nota">Y el administrador que no se llame <code>admin</code>: es el primer nombre que prueban los robots.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="paso-cont" data-p="3" hidden>
+    <div class="dos">
+      <div class="panel">
+        <h3>Cuidado 1 · Los permisos de wp-config.php</h3>
+        <p><code>ls -l www/gaceta/wp-config.php</code> → el asistente lo deja en <strong id="i-num">666</strong>:</p>
+        <div class="permisos" id="i-perm"></div>
+        <p class="nota">dueño · grupo · otros. Las llaves de la casa, que cualquiera puede escribir.</p>
+        <button class="boton primario" data-accion="permisos">🔒 Cerrarlo: chmod <span class="tapado mono">▒▒▒</span></button>
+      </div>
+      <div class="panel">
+        <h3>Cuidado 2 · Entrar siempre por la misma dirección</h3>
+        <div class="opciones">
+          <button class="boton" data-accion="direccion" data-d="https://localhost:8450/wp-admin/">localhost:8450</button>
+          <button class="boton" data-accion="direccion" data-d="https://127.0.0.1:8450/wp-admin/">127.0.0.1:8450</button>
+          <button class="boton primario" data-accion="direccion" data-d="https://gaceta.localhost:8450/wp-admin/">gaceta.localhost:8450</button>
+        </div>
+        <div class="barra-dir" id="i-barra">🔒 …</div>
+        <ul class="registro" id="i-reg3"></ul>
+        <p class="nota">WordPress guarda su dirección en la base de datos (<code>gz_options</code>: <code>home</code> y <code>siteurl</code>).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 8 · 404 ============ -->
+<section id="s8" data-n="8" data-nombre="404" hidden>
+  <div class="titulo"><div><p class="diapo">Diapositiva 8</p><h2>El 404 de los enlaces permanentes</h2></div><button class="boton" data-accion="reiniciar">↺ Reiniciar</button></div>
+  <div class="idea">Con «Nombre de la entrada», las direcciones son bonitas (<code>/hola-mundo/</code>)… pero <strong>ese fichero no existe</strong> en el disco. ¿De quién es el 404?</div>
+  <div class="opciones">
+    <span>Pide:</span>
+    <button class="boton" data-accion="pedir" data-u="/hola-mundo/">/hola-mundo/</button>
+    <button class="boton" data-accion="pedir" data-u="/2026/12/fiestas-del-barrio/">/2026/12/fiestas-del-barrio/</button>
+    <button class="boton" data-accion="pedir" data-u="/wp-content/themes/twentytwentyfive/style.css">/wp-content/themes/…/style.css</button>
+    <label style="margin-left:auto"><input type="checkbox" id="r-final"> Última casilla: a WordPress</label>
+  </div>
+  <pre id="r-codigo"></pre>
+  <div class="casillas">
+    <div class="casilla" id="r-c1">$uri<small>¿existe ese fichero?</small></div>
+    <div class="casilla" id="r-c2">$uri/<small>¿existe esa carpeta?</small></div>
+    <div class="casilla" id="r-c3">=404<small>si no, error</small></div>
+  </div>
+  <div class="cadena">
+    <div class="caja c-nav" id="r-nav"><span class="icono">🧑‍💻</span><b>Navegador</b></div><div class="flecha">→</div>
+    <div class="caja c-nginx" id="r-nginx"><span class="icono">🟩</span><b>nginx</b><small>busca en /var/www/gaceta</small></div><div class="flecha">→</div>
+    <div class="caja c-php" id="r-php"><span class="icono">🐘</span><b>index.php</b><small>WordPress</small></div><div class="flecha">→</div>
+    <div class="caja c-db" id="r-db"><span class="icono">🗄️</span><b>db</b><small>gz_posts</small></div>
+  </div>
+  <div class="respuesta" id="r-resp">Elige una dirección</div>
+</section>
+
+<!-- ============ 9 · 413 ============ -->
+<section id="s9" data-n="9" data-nombre="413" hidden>
+  <div class="titulo"><div><p class="diapo">Diapositiva 9</p><h2>El 413: una foto de 3 MB no sube</h2></div><button class="boton" data-accion="reiniciar">↺ Reiniciar</button></div>
+  <div class="idea">Hay <strong>dos puertas</strong> y la foto tiene que caber por las dos: <strong>manda la más pequeña</strong>. Nginx se recarga; PHP se reinicia.</div>
+  <div class="opciones">
+    <span>Foto:</span>
+    <label><input type="radio" name="foto" value="0.5"> 🖼️ 0,5 MB</label>
+    <label><input type="radio" name="foto" value="3" checked> 📸 3 MB</label>
+    <label><input type="radio" name="foto" value="6"> 🎞️ 6 MB</label>
+    <button class="boton primario" data-accion="subir">⬆️ Medios › Añadir</button>
+  </div>
+  <div class="puertas">
+    <div style="font-size:50px" id="u-origen">📸</div>
+    <div class="puerta p-nginx" id="u-nginx">
+      <b>🟩 Puerta 1 · Nginx</b>
+      <div class="hueco" id="u-h1"></div>
+      <code>client_max_body_size</code>
+      <div><select id="u-l1"><option value="1">1m (por defecto)</option><option value="4">4m</option><option value="8">8m</option></select></div>
+      <small>en gaceta.conf → <code>nginx -s reload</code></small>
+    </div>
+    <div class="puerta p-php" id="u-php">
+      <b>🐘 Puerta 2 · PHP</b>
+      <div class="hueco" id="u-h2"></div>
+      <code>upload_max_filesize</code>
+      <div><select id="u-l2"><option value="2">2M (por defecto)</option><option value="4">4M</option><option value="8">8M</option></select></div>
+      <small>en gaceta.ini → <code>restart php</code></small>
+    </div>
+    <div class="puerta p-wp" id="u-wp"><b>📰 Biblioteca de medios</b><div id="u-medios" style="font-size:34px;min-height:50px"></div></div>
+  </div>
+  <div class="dos">
+    <div class="respuesta" id="u-resp">Tamaño máximo de archivo: 2 MB.<small>lo que dice el escritorio (lo saca de PHP)</small></div>
+    <ul class="registro panel" id="u-reg"></ul>
+  </div>
+  <p class="nota">(Y <code>post_max_size</code>, el formulario entero, algo mayor que el fichero.) Los valores de esta demo son de ejemplo: los del laboratorio, en el apartado 8 de la web.</p>
+</section>
+
+<!-- ============ 10 · Personalizar ============ -->
+<section id="s10" data-n="10" data-nombre="Personalizar" hidden>
+  <div class="titulo"><div><p class="diapo">Diapositiva 10</p><h2>Personalizar: ajustes, tema y plugins</h2></div><button class="boton" data-accion="reiniciar">↺ Reiniciar</button></div>
+  <div class="idea">Todo desde el escritorio, sin tocar ficheros. Pero <strong>un plugin es código PHP de otra persona</strong> que se ejecuta con todos los permisos de WordPress.</div>
+  <div class="dos">
+    <div class="escritorio">
+      <aside>
+        <button class="sel" data-accion="esc" data-v="ajustes">⚙️ Ajustes</button>
+        <button data-accion="esc" data-v="temas">🎨 Apariencia › Temas</button>
+        <button data-accion="esc" data-v="plugins">🔌 Plugins</button>
+      </aside>
+      <div class="zona-wp">
+        <div data-v="ajustes">
+          <h3>Ajustes › Generales</h3>
+          <p>Título del sitio<br><input id="z-titulo" size="30" value="La Gaceta del Barrio"></p>
+          <p>Descripción corta<br><input id="z-desc" size="30" value="" placeholder="(viene vacía)"></p>
+          <p>Zona horaria: <b>Madrid</b> <small>(ya viene así en español)</small></p>
+        </div>
+        <div data-v="temas" hidden>
+          <h3>Apariencia › Temas</h3>
+          <div class="temas">
+            <div class="tema sel" data-accion="tema" data-t="0"><i style="background:#fbfaf3;border:1px solid #ccc"></i>twentytwentyfive</div>
+            <div class="tema" data-accion="tema" data-t="1"><i style="background:#f9f9f9;border-bottom:8px solid #111"></i>twentytwentyfour</div>
+            <div class="tema" data-accion="tema" data-t="2"><i style="background:#a4e6bd"></i>twentytwentythree</div>
+            <div class="tema" data-accion="tema" data-t="3"><i style="background:#d1e4dd"></i>twentytwentytwo</div>
+          </div>
+        </div>
+        <div data-v="plugins" hidden>
+          <h3>Plugins</h3>
+          <div class="plugin"><span><b>Akismet</b> · antispam de comentarios</span><button class="boton" data-accion="plugin" data-p="akismet">Activar</button></div>
+          <div class="plugin"><span><b>Hello Dolly</b> · una frase en el escritorio</span><button class="boton" data-accion="plugin" data-p="hello">Activar</button></div>
+          <div class="plugin"><span><b>Galería Mega Gratis</b> · <small>actualizado hace 6 años · 40 instalaciones</small></span><button class="boton peligro" data-accion="plugin" data-p="malo">Activar</button></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="web-previa" id="z-web">
+        <div class="cab" id="z-cab">La Gaceta del Barrio</div>
+        <div class="cuerpo" id="z-cuerpo"><div class="noticia"><b>Hola, mundo</b>La primera entrada de WordPress.</div></div>
+      </div>
+      <ul class="registro" id="z-reg" style="margin-top:10px"></ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 11 · Seguridad por dentro ============ -->
+<section id="s11" data-n="11" data-nombre="Por dentro" hidden>
+  <div class="titulo"><div><p class="diapo">Diapositiva 11</p><h2>Seguridad por dentro: lo que trae WordPress</h2></div><button class="boton" data-accion="reiniciar">↺ Reiniciar</button></div>
+  <div class="idea">Tres cosas de WordPress: <strong>roles</strong> (cada uno lo justo), <strong>claves únicas</strong> en <code>wp-config.php</code> y <strong>quitar el editor de ficheros</strong> del escritorio.</div>
+  <div class="dos">
+    <div class="panel">
+      <h3>Roles: ¿quién entra en qué?</h3>
+      <div class="usuarios">
+        <div class="usuario sel" data-accion="usuario" data-u="admin"><span class="icono">👩‍💼</span>directora<br><small>Administrador</small></div>
+        <div class="usuario" data-accion="usuario" data-u="editor"><span class="icono">✍️</span>redaccion<br><small>Editor</small></div>
+      </div>
+      <div class="menu-wp" id="d-menu">
+        <button data-accion="menu" data-m="Entradas">Entradas</button>
+        <button data-accion="menu" data-m="Medios">Medios</button>
+        <button data-accion="menu" data-m="Plugins">Plugins</button>
+        <button data-accion="menu" data-m="Usuarios">Usuarios</button>
+        <button data-accion="menu" data-m="Editor" id="d-editor">Herramientas › Editor de archivos de temas</button>
+      </div>
+      <div class="respuesta" id="d-resp">Pulsa un menú</div>
+    </div>
+    <div class="panel">
+      <h3>El final de wp-config.php</h3>
+      <div class="config" id="d-config">
+        <div>$table_prefix = 'gz_';</div>
+        <div>define( 'WP_DEBUG', false );</div>
+        <div class="com">/* Add any custom values between this line and the "stop editing" line. */</div>
+        <div id="d-hueco1"></div>
+        <div class="com">/* That's all, stop editing! Happy publishing. */</div>
+        <div id="d-hueco2"></div>
+        <div>require_once ABSPATH . 'wp-settings.php';</div>
+      </div>
+      <div class="opciones">
+        <button class="boton primario" data-accion="define" data-d="1">Poner la línea entre las dos</button>
+        <button class="boton peligro" data-accion="define" data-d="2">Ponerla después</button>
+      </div>
+      <h3>Claves y sales</h3>
+      <div class="opciones">
+        <code id="d-sal">define( 'AUTH_KEY', 'pon aquí tu frase aleatoria' );</code>
+        <button class="boton" data-accion="sal">🎲</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 12 · Seguridad por fuera ============ -->
+<section id="s12" data-n="12" data-nombre="Por fuera" hidden>
+  <div class="titulo"><div><p class="diapo">Diapositiva 12</p><h2>Seguridad por fuera: lo que cierra Nginx</h2></div><button class="boton" data-accion="reiniciar">↺ Reiniciar</button></div>
+  <div class="idea">Hay peticiones que <strong>no deberían llegar nunca a PHP</strong>. WordPress no puede impedirlo: cuando se entera, ya es tarde. Las cierra el portero, Nginx, con reglas <code>deny</code>… y <strong>antes</strong> de <code>location ~ \.php$</code>.</div>
+  <div class="opciones">
+    <label><input type="checkbox" id="f-puerta"> 🚪 Nginx con las reglas <code>deny</code></label>
+    <label><input type="checkbox" id="f-orden" checked> …puestas <strong>antes</strong> de <code>location ~ \.php$</code></label>
+  </div>
+  <div class="muro">
+    <div class="cola">
+      <button class="malo" data-accion="atacar" data-i="0">POST /xmlrpc.php</button>
+      <button class="malo" data-accion="atacar" data-i="1">GET /wp-config.php</button>
+      <button class="malo" data-accion="atacar" data-i="2">GET /readme.html</button>
+      <button class="malo" data-accion="atacar" data-i="3">GET /.env</button>
+      <button class="malo" data-accion="atacar" data-i="4">GET /wp-content/uploads/2026/12/foto.php</button>
+      <button data-accion="atacar" data-i="5">GET /hola-mundo/</button>
+    </div>
+    <div class="portero abierto" id="f-portero"><span class="icono">🚪</span><b>nginx</b><span id="f-estado">abierto</span></div>
+    <div class="panel"><h3>Lo que vuelve</h3><ul class="registro" id="f-reg" style="max-height:340px"></ul></div>
+  </div>
+<pre>location <span class="tapado">▒▒▒▒▒▒▒▒▒▒▒▒</span> { deny all; }    # una regla por cada puerta que se cierra (apartado 11.2)
+location ~ \.php$ { … fastcgi_pass php:9000; … }</pre>
+  <p class="nota">Se prueba desde el contenedor <code>cliente</code>: <code>docker compose exec cliente curl -skI https://gaceta.localhost:8450/…</code></p>
+</section>
+
+<!-- ============ 13 · DokuWiki ============ -->
+<section id="s13" data-n="13" data-nombre="DokuWiki" hidden>
+  <div class="titulo"><div><p class="diapo">Diapositiva 13</p><h2>Otro tipo de CMS: una wiki con DokuWiki</h2></div><button class="boton" data-accion="reiniciar">↺ Reiniciar</button></div>
+  <div class="tipos">
+    <div class="tipo"><span class="icono">📰</span><b>Portal / blog</b><br>WordPress</div>
+    <div class="tipo"><span class="icono">📚</span><b>Wiki</b><br>DokuWiki, MediaWiki</div>
+    <div class="tipo"><span class="icono">🛒</span><b>Tienda</b><br>PrestaShop, WooCommerce</div>
+    <div class="tipo"><span class="icono">🎓</span><b>Formación</b><br>Moodle</div>
+  </div>
+  <div class="idea">Misma pila (el mismo Nginx y el mismo PHP-FPM), otro <code>server_name</code>: <strong>wiki.localhost</strong>. La diferencia: <strong>DokuWiki no tiene base de datos</strong>. Las dos son <strong>GPL</strong>: libres y gratis, pero el mantenimiento es tuyo.</div>
+  <div class="opciones">
+    <input id="k-pagina" value="Fiestas del barrio" size="24">
+    <button class="boton primario" data-accion="guardar-pagina">💾 Guardar en las dos</button>
+    <button class="boton" data-accion="copia-wiki">📦 Hacer una copia</button>
+    <button class="boton peligro" data-accion="leer-data">🕵️ GET /data/pages/…</button>
+  </div>
+  <div class="dos">
+    <div class="panel"><h3>📰 WordPress → MariaDB (db)</h3>
+      <div class="almacen" id="k-wp"><div class="fila-tabla cab"><span>ID</span><span>post_title (gz_posts)</span><span>post_type</span></div><div class="fila-tabla"><span>1</span><span>Hola, mundo</span><span>post</span></div></div>
+    </div>
+    <div class="panel"><h3>📚 DokuWiki → ficheros (www/wiki/data/pages/)</h3>
+      <div class="almacen" id="k-doku"><span class="fichero-txt">📄 start.txt</span><span class="fichero-txt">📄 wiki/dokuwiki.txt</span></div>
+    </div>
+  </div>
+  <ul class="registro" id="k-reg" style="margin-top:10px"></ul>
+</section>
+
+<!-- ============ 14 · Laboratorio ============ -->
+<section id="s14" data-n="14" data-nombre="Laboratorio" hidden>
+  <div class="titulo"><div><p class="diapo">Diapositiva 14</p><h2>Laboratorio · UD7: «La Gaceta del Barrio»</h2></div><button class="boton" data-accion="reiniciar">↺ Reiniciar</button></div>
+  <div class="cadena">
+    <div class="caja c-nav"><span class="icono">🧑‍💻</span><b>Navegador</b><small>gaceta.localhost:8450<br>wiki.localhost:8450</small></div><div class="flecha">→</div>
+    <div class="caja c-nginx"><span class="icono">🟩</span><b>nginx</b><small>servidor/nginx/*.conf</small></div><div class="flecha">→</div>
+    <div class="caja c-php"><span class="icono">🐘</span><b>php</b><small>servidor/php/gaceta.ini<br>www/gaceta · www/wiki</small></div><div class="flecha">→</div>
+    <div class="caja c-db"><span class="icono">🗄️</span><b>db</b><small>MariaDB 11.4 · volumen «datos»</small></div>
+  </div>
+  <div class="dos ancho-izq">
+    <div>
+      <ul class="checks" id="l-checks"></ul>
+    </div>
+    <div class="panel">
+      <div class="marcador"><span id="l-nota">0</span> <small style="font-size:28px;color:var(--suave)">de 10</small></div>
+      <div class="opciones" style="justify-content:center">
+        <button class="boton" data-accion="lab-sesion" data-s="1">Sesión 1 (apartado 6)</button>
+        <button class="boton primario" data-accion="lab-paso">✔ Siguiente casilla</button>
+      </div>
+      <p class="nota">Kit: <code>kit-iaw-ud7-laboratorio.zip</code> (web de IAW, UD7, apartado 6.1). Hoy: apartado 14.</p>
+      <div class="ordenes">
+        <code>docker compose up -d --build</code>
+        <code>bash comprobar.sh</code>
+        <code>docker compose logs php</code>
+        <code>docker compose down</code>
+      </div>
+      <p class="nota">Nunca <code>down -v</code>: borra la base de datos.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const secciones = $$('main > section');
+const originales = new Map(secciones.map(s => [s.id, s.innerHTML]));
+let vuelta = 0;   // sube al reiniciar o cambiar de pestaña: las animaciones en marcha se paran
+
+function espera(ms) {
+  const mia = vuelta;
+  return new Promise((ok, no) => setTimeout(() => mia === vuelta ? ok() : no('cortado'), ms));
+}
+
+function apunta(lista, texto, clase = 'info') {
+  const li = document.createElement('li');
+  li.className = clase + ' aparece';
+  li.innerHTML = texto;
+  lista.append(li);
+  lista.scrollTop = lista.scrollHeight;
+}
+
+function vuela(texto, desde, hasta, clase = '', ms = 700) {
+  const a = desde.getBoundingClientRect(), b = hasta.getBoundingClientRect();
+  const f = document.createElement('div');
+  f.className = 'ficha-vuela ' + clase;
+  f.textContent = texto;
+  document.body.append(f);
+  f.style.left = a.left + a.width / 2 - f.offsetWidth / 2 + 'px';
+  f.style.top = a.top + a.height / 2 - f.offsetHeight / 2 + 'px';
+  const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
+  const anim = f.animate([{ transform: 'none' }, { transform: `translate(${dx}px, ${dy}px)` }], { duration: ms, easing: 'ease-in-out' });
+  return espera(ms).finally(() => f.remove());
+}
+
+function rebota(texto, desde, hasta, clase = 'error', ms = 500) {
+  return vuela(texto, desde, hasta, clase, ms);
+}
+
+function enciende(el, ms = 600) {
+  el.classList.add('activa');
+  return espera(ms).finally(() => el.classList.remove('activa'));
+}
+
+/* ---------- pestañas ---------- */
+const nav = $('#pestanas');
+secciones.forEach((s, i) => {
+  const b = document.createElement('button');
+  b.textContent = s.dataset.n + ' · ' + s.dataset.nombre;
+  b.title = $('.diapo', s).textContent;
+  b.onclick = () => abre(i);
+  nav.append(b);
+});
+let actual = 0;
+function abre(i) {
+  vuelta++;
+  actual = (i + secciones.length) % secciones.length;
+  secciones.forEach((s, j) => s.hidden = j !== actual);
+  $$('button', nav).forEach((b, j) => b.setAttribute('aria-current', j === actual));
+  location.hash = secciones[actual].id;
+  window.scrollTo(0, 0);
+}
+function reinicia(s) {
+  vuelta++;
+  $$('.ficha-vuela').forEach(f => f.remove());
+  s.innerHTML = originales.get(s.id);
+  prepara[s.id]?.();
+}
+document.addEventListener('keydown', e => {
+  if (e.target.matches('input, select, textarea')) return;
+  if (e.key === 'ArrowRight') abre(actual + 1);
+  if (e.key === 'ArrowLeft') abre(actual - 1);
+});
+
+const acciones = {};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-accion]');
+  if (!b) return;
+  const s = b.closest('section');
+  if (b.dataset.accion === 'reiniciar') return reinicia(s);
+  const f = acciones[b.dataset.accion];
+  if (f) Promise.resolve(f(b, s)).catch(err => { if (err !== 'cortado') throw err; });
+});
+
+const prepara = {};
+
+/* ---------- 2 · Pila ---------- */
+acciones['pila-wp'] = async () => {
+  const r = $('#p-reg');
+  $('#p-wp').classList.add('cae');
+  apunta(r, 'WordPress se coloca encima: son ficheros .php en <code>www/gaceta</code>');
+  await espera(900);
+  apunta(r, 'Nginx recibe la petición y le pasa los .php a PHP-FPM (UD4)');
+  apunta(r, 'PHP-FPM ejecuta WordPress, que pide los datos a MariaDB (UD6)');
+  apunta(r, 'Si falla una pieza de abajo, WordPress no se sostiene', 'ojo');
+};
+acciones['pila-quitar'] = async () => {
+  const r = $('#p-reg');
+  const capa = $('#pila .capa.db');
+  capa.style.transition = 'opacity .5s';
+  capa.style.opacity = .15;
+  $('#p-wp').classList.add('tiembla');
+  apunta(r, 'Sin MariaDB → «Error al establecer una conexión con la base de datos»', 'mal');
+  await espera(1600);
+  capa.style.opacity = 1;
+  $('#p-wp').classList.remove('tiembla');
+};
+
+/* ---------- 3 · CMS ---------- */
+prepara.s3 = () => {
+  const c = $('#c-archivos');
+  const nombres = ['index', 'noticia-1', 'noticia-2', 'noticia-3', 'agenda', 'contacto', 'fotos', 'noticia-4', 'noticia-5', 'noticia-6', 'noticia-7', 'noticia-8'];
+  nombres.forEach(n => c.insertAdjacentHTML('beforeend', `<div class="archivo"><span class="menu"></span>${n}.html</div>`));
+  c.insertAdjacentHTML('beforeend', '<div class="archivo" style="border-style:dashed">…y 88 más</div>');
+};
+acciones['cms-menu'] = async b => {
+  b.disabled = true;
+  const cuenta = $('#c-cuenta');
+  const archivos = $$('#c-archivos .archivo:not([style])');
+  for (let i = 1; i <= 100; i++) {
+    cuenta.textContent = 100 - i;
+    if (archivos[i - 1]) archivos[i - 1].classList.add('hecho');
+    await espera(i <= 12 ? 220 : 12);
+  }
+  $('#c-nota').innerHTML = '<b>100 ficheros abiertos, editados y subidos</b> para añadir una palabra al menú. Y si te dejas uno, el menú ya no es igual en todas.';
+};
+acciones['cms-publicar'] = () => {
+  const t = $('#c-titulo').value.trim() || 'Sin título';
+  $('#c-cuerpo').insertAdjacentHTML('afterbegin', `<div class="noticia aparece"><b>${t.replace(/</g, '&lt;')}</b>Publicado hace un momento por redaccion.</div>`);
+};
+let temaCms = 0;
+acciones['cms-tema'] = () => {
+  const temas = [['#111', '#fff', 'system-ui'], ['#21759b', '#f6fbff', 'Georgia, serif'], ['#7b1fa2', '#fdf7ff', 'Trebuchet MS, sans-serif'], ['#b06000', '#fffbe6', 'Courier New, monospace']];
+  temaCms = (temaCms + 1) % temas.length;
+  const [cab, fondo, letra] = temas[temaCms];
+  $('#c-cab').style.background = cab;
+  $('#c-cuerpo').style.background = fondo;
+  $('#c-cuerpo').style.fontFamily = letra;
+};
+acciones['cms-plugin'] = b => {
+  b.disabled = true;
+  $('#c-cuerpo').insertAdjacentHTML('beforeend', '<div class="noticia aparece" style="background:var(--ambar-claro);padding:6px">📬 <b>Formulario de contacto</b> (lo ha puesto un plugin)</div>');
+};
+
+/* ---------- 4 · Carpetas ---------- */
+const fichas = {
+  index: ['La puerta', '#21759b', 'Toda página de WordPress pasa por aquí: <code>/hola-mundo/</code> también acaba en <code>index.php</code>.', 'No se toca'],
+  config: ['Las llaves de la casa', '#b06000', 'Base de datos, usuario, contraseña, claves y sales. Lo crea el asistente. <b>Nunca</b> se sirve por la web y no lo puede escribir cualquiera.', 'Lo creas tú (el asistente)'],
+  sample: ['La plantilla', '#5f6368', 'El modelo del que sale <code>wp-config.php</code>. Con «pon aquí tu frase aleatoria» en las claves.', 'No se usa'],
+  admin: ['El escritorio', '#5f6368', 'Lo que ves en <code>/wp-admin/</code>. Es <b>núcleo</b>: al actualizar WordPress se sustituye entero.', '🔒 No se toca'],
+  includes: ['Las funciones de WordPress', '#5f6368', 'El motor. También <b>núcleo</b>: si lo cambias, la próxima actualización borra tu cambio.', '🔒 No se toca'],
+  content: ['LO TUYO', '#1e7e34', 'Temas, plugins, lo que suben los usuarios y las traducciones. Es lo que se copia y se conserva.', '✏️ Aquí sí'],
+  themes: ['Los temas: el diseño', '#1e7e34', '<code>twentytwentyfive</code> viene activo (y otros tres, inactivos).', '✏️ Aquí sí'],
+  plugins: ['Los plugins: las funciones', '#1e7e34', 'Vienen <code>akismet</code> y <code>hello</code>, desactivados. Código PHP de otra persona.', '✏️ Aquí sí'],
+  uploads: ['Lo que sube la gente', '#1e7e34', 'Fotos y PDF, por año y mes: <code>uploads/2026/12/</code>. Aquí solo debería haber imágenes: <b>ningún .php</b> se ejecuta aquí.', '✏️ Aquí sí'],
+  xmlrpc: ['Una API antigua', '#d93025', 'Para publicar desde programas viejos. Hoy sirve sobre todo para probar contraseñas en masa: <b>la cerraremos</b> (diap. 12).', '🚫 Se cierra'],
+  readme: ['El chivato', '#d93025', 'Dice la versión exacta de WordPress: un regalo para quien busca fallos conocidos. <b>Lo cerraremos</b>.', '🚫 Se cierra'],
+};
+acciones.carpeta = b => {
+  $$('.arbol button').forEach(x => x.classList.remove('sel'));
+  b.classList.add('sel');
+  const [titulo, color, texto, sello] = fichas[b.dataset.c];
+  $('#f-ficha').innerHTML = `<h3>${b.textContent}</h3><h2 class="aparece">${titulo}</h2><span class="sello" style="background:${color}">${sello}</span><p class="aparece">${texto}</p>`;
+};
+acciones['carpeta-actualizar'] = async () => {
+  $('#f-ficha').innerHTML = '<h3>Actualizar WordPress 7.1 → 7.2</h3><p class="aparece">Se sustituye el núcleo entero…</p>';
+  for (const c of ['index', 'sample', 'admin', 'includes', 'xmlrpc', 'readme']) {
+    const b = $(`.arbol [data-c="${c}"]`);
+    b.classList.remove('renueva'); void b.offsetWidth; b.classList.add('renueva');
+    await espera(250);
+  }
+  $('#f-ficha').insertAdjacentHTML('beforeend', '<p class="aparece">✅ <b>wp-content/</b> y <b>wp-config.php</b> no se han tocado. Si cambiaste algo dentro de wp-admin o wp-includes… <b>se ha perdido</b>.</p>');
+};
+acciones['carpeta-copia'] = () => {
+  $$('.arbol button').forEach(x => x.classList.toggle('copia', ['config', 'content', 'themes', 'plugins', 'uploads'].includes(x.dataset.c)));
+  $('#f-ficha').innerHTML = '<h3>La copia de seguridad</h3><h2 class="aparece">🗄️ La base + 📁 wp-content/ + 🔑 wp-config.php</h2><p class="aparece">El resto se vuelve a descargar de wordpress.org. Sin la base de datos no hay ni una noticia: <b>las entradas no están en ficheros</b>.</p>';
+};
+
+/* ---------- 5–7 · Instalar ---------- */
+acciones.paso = (b, s) => {
+  vuelta++;
+  $$('.pasos button', s).forEach(x => x.setAttribute('aria-current', x === b));
+  $$('.paso-cont', s).forEach(x => x.hidden = x.dataset.p !== b.dataset.p);
+};
+acciones.viaje = async (b, s) => {
+  b.disabled = true;
+  const caja = n => $(`#i-cadena [data-c="${n}"]`);
+  const t = $('#i-viaje');
+  try {
+    t.textContent = 'GET /hola-mundo/ por HTTPS al puerto 8450…';
+    await enciende(caja('nav'), 300);
+    await vuela('GET /hola-mundo/', caja('nav'), caja('nginx'));
+    t.textContent = 'Nginx: no es un fichero estático → se lo pasa a PHP-FPM por FastCGI';
+    await enciende(caja('nginx'));
+    await vuela('index.php', caja('nginx'), caja('php'));
+    t.textContent = 'PHP ejecuta WordPress: necesita la entrada…';
+    await enciende(caja('php'));
+    await vuela('SELECT … FROM gz_posts', caja('php'), caja('db'), '', 800);
+    t.textContent = 'MariaDB devuelve la fila';
+    await enciende(caja('db'));
+    await vuela('fila', caja('db'), caja('php'), 'vuelta');
+    t.textContent = 'WordPress monta el HTML con el tema';
+    await enciende(caja('php'), 400);
+    await vuela('HTML', caja('php'), caja('nginx'), 'vuelta');
+    await vuela('200 OK', caja('nginx'), caja('nav'), 'vuelta');
+    t.textContent = '✅ Cada página: Nginx + PHP + consultas a MariaDB (por eso es más lenta que un fichero estático)';
+  } finally { b.disabled = false; }
+};
+acciones.robo = async (b, s) => {
+  const llave = $('input[name="llave"]:checked', s).value;
+  const r = $('#i-reg1');
+  $$('.base', s).forEach(x => x.classList.remove('robada', 'segura'));
+  apunta(r, `🦹 Inyección SQL en un plugin: el atacante entra con la llave de <b>${llave === 'root' ? 'root' : 'gaceta_app'}</b>`, 'ojo');
+  for (const base of $$('.paso-cont[data-p="1"] .base', s)) {
+    await espera(350);
+    const cae = llave === 'root' || base.dataset.b === 'gaceta';
+    base.classList.add(cae ? 'robada' : 'segura');
+    if (cae) base.classList.add('tiembla');
+  }
+  apunta(r, llave === 'root' ? 'Se lleva todas las bases del servidor' : 'Se queda en <code>gaceta</code>: el resto, a salvo', llave === 'root' ? 'mal' : 'bien');
+};
+acciones.asistente = async (b, s) => {
+  const servidor = $('#i-servidor').value, prefijo = $('#i-prefijo').value;
+  const msg = $('#i-msg'), r = $('#i-reg2');
+  msg.innerHTML = '';
+  $('#i-b-php').className = 'base'; $('#i-b-db').className = 'base';
+  b.disabled = true;
+  try {
+    await vuela(`conectar a ${servidor}`, b, servidor === 'localhost' ? $('#i-b-php') : $('#i-b-db'));
+    if (servidor === 'localhost') {
+      $('#i-b-php').classList.add('robada', 'tiembla');
+      apunta(r, 'localhost, dentro del contenedor php, es el propio php', 'mal');
+      msg.innerHTML = '<div class="msg-wp mal aparece"><b>Error al establecer una conexión con la base de datos</b><br>…no se ha podido establecer contacto con el servidor de la base de datos en localhost.</div>';
+      return;
+    }
+    $('#i-b-db').classList.add('segura');
+    apunta(r, '✔ php → db por la red «interna»', 'bien');
+    msg.innerHTML = '<div class="msg-wp bien aparece">Has completado esta parte de la instalación. WordPress ya puede comunicarse con tu base de datos.<div class="tablas" id="i-tablas"></div></div>';
+    const tablas = ['commentmeta', 'comments', 'links', 'options', 'postmeta', 'posts', 'term_relationships', 'term_taxonomy', 'termmeta', 'terms', 'usermeta', 'users'];
+    for (const t of tablas) {
+      await espera(120);
+      $('#i-tablas').insertAdjacentHTML('beforeend', `<span class="aparece">${prefijo}${t}</span>`);
+    }
+    apunta(r, prefijo === 'wp_' ? 'Prefijo wp_: el que prueban todos los ataques automáticos' : 'Prefijo gz_: 12 tablas con un nombre que no se adivina', prefijo === 'wp_' ? 'ojo' : 'bien');
+  } finally { b.disabled = false; }
+};
+prepara.s5 = () => {
+  $('#i-perm').innerHTML = [['r', 'w', '-'], ['r', 'w', '-'], ['r', 'w', '-']].map((g, i) =>
+    g.map((x, j) => `<span class="${i === 2 && j === 1 ? 'peligro' : ''}" data-g="${i}" data-j="${j}">${x}</span>`).join('') + (i < 2 ? '<span class="sep"></span>' : '')).join('');
+};
+acciones.permisos = async () => {
+  const otrosW = $('#i-perm [data-g="2"][data-j="1"]');
+  otrosW.classList.add('tiembla');
+  await espera(500);
+  for (const g of [1, 2]) for (const j of [0, 1, 2]) {
+    const el = $(`#i-perm [data-g="${g}"][data-j="${j}"]`);
+    el.classList.remove('peligro', 'tiembla');
+    el.textContent = '▒';
+    el.style.background = 'var(--verde-claro)';
+    await espera(150);
+  }
+  $('#i-num').innerHTML = '<s>666</s> → <span class="tapado mono" style="color:var(--iaw-oscuro)">▒▒▒</span> ✅';
+  $('#i-perm').insertAdjacentHTML('afterend', '<p class="aparece">Escribe <b>solo el dueño</b>; el grupo, como mucho, lo lee; los demás, nada. ¿Qué número es? (apartado 11.1)</p>');
+};
+acciones.direccion = async b => {
+  const barra = $('#i-barra'), r = $('#i-reg3');
+  barra.textContent = '🔒 ' + b.dataset.d;
+  if (b.dataset.d.includes('gaceta.localhost')) {
+    barra.style.borderColor = 'var(--iaw)';
+    apunta(r, '200 OK · Escritorio de La Gaceta del Barrio', 'bien');
+    return;
+  }
+  barra.style.borderColor = 'var(--rojo)';
+  apunta(r, '302 → WordPress te manda a la dirección que tiene guardada', 'ojo');
+  await espera(1100);
+  barra.classList.add('tiembla');
+  barra.textContent = '🔒 https://gaceta.localhost:8450/wp-admin/';
+  barra.style.borderColor = 'var(--iaw)';
+  apunta(r, 'Y si instalas entrando por ' + b.textContent + ', todos los enlaces quedan con esa dirección (arreglarlo es de la UD8)', 'mal');
+};
+
+/* ---------- 8 · 404 ---------- */
+prepara.s8 = () => {
+  const pinta = () => {
+    const a = $('#r-final').checked;
+    $('#r-codigo').innerHTML = 'location / {\n    try_files $uri $uri/ ' + (a ? '<span class="tapado">▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒</span>' : '=404') + ';\n}';
+    $('#r-c3').innerHTML = a ? '▒▒▒ → index.php<small>si no, a WordPress</small>' : '=404<small>si no, error</small>';
+  };
+  $('#r-final').onchange = pinta;
+  pinta();
+};
+acciones.pedir = async (b, s) => {
+  vuelta++;
+  const mia = vuelta;
+  const u = b.dataset.u, aWp = $('#r-final').checked, existe = u.endsWith('.css');
+  const c = [$('#r-c1'), $('#r-c2'), $('#r-c3')];
+  const resp = $('#r-resp');
+  c.forEach(x => x.className = 'casilla');
+  $$('.caja', s).forEach(x => x.classList.remove('activa', 'cae'));
+  resp.className = 'respuesta'; resp.innerHTML = '…';
+  await vuela('GET ' + u, $('#r-nav'), $('#r-nginx'));
+  c[0].classList.add('mira'); await espera(600);
+  if (existe) {
+    c[0].className = 'casilla si';
+    await vuela('style.css', $('#r-nginx'), $('#r-nav'), 'vuelta');
+    resp.className = 'respuesta bien';
+    resp.innerHTML = '200 OK<small>El fichero existe: Nginx lo sirve él solo, sin PHP ni base de datos.</small>';
+    return;
+  }
+  c[0].className = 'casilla no';
+  c[1].classList.add('mira'); await espera(600);
+  c[1].className = 'casilla no';
+  c[2].classList.add('mira'); await espera(600);
+  if (!aWp) {
+    c[2].className = 'casilla no';
+    $('#r-nginx').classList.add('cae', 'tiembla');
+    await rebota('404', $('#r-nginx'), $('#r-nav'));
+    resp.className = 'respuesta mal';
+    resp.innerHTML = '404 Not Found<br>nginx<small>El 404 es de <b>Nginx</b>: la petición ni siquiera llegó a WordPress.</small>';
+    return;
+  }
+  c[2].className = 'casilla si';
+  await vuela('index.php', $('#r-nginx'), $('#r-php'));
+  $('#r-php').classList.add('activa');
+  await vuela("post_name = '" + u.split('/').filter(Boolean).pop() + "'", $('#r-php'), $('#r-db'), '', 800);
+  $('#r-db').classList.add('activa');
+  await vuela('entrada', $('#r-db'), $('#r-php'), 'vuelta');
+  await vuela('200 OK', $('#r-php'), $('#r-nav'), 'vuelta');
+  if (mia !== vuelta) return;
+  resp.className = 'respuesta bien';
+  resp.innerHTML = '200 OK<small>Lo que no existe en disco acaba en <b>index.php</b>, y WordPress busca la entrada por su nombre en la base de datos.</small>';
+};
+
+/* ---------- 9 · 413 ---------- */
+prepara.s9 = () => {
+  const pinta = () => {
+    const l1 = +$('#u-l1').value, l2 = +$('#u-l2').value;
+    $('#u-h1').style.width = l1 * 22 + 'px';
+    $('#u-h2').style.width = l2 * 22 + 'px';
+    $('#u-resp').innerHTML = `Tamaño máximo de archivo: ${l2} MB.<small>lo que dice el escritorio (lo saca de PHP, no de Nginx)</small>`;
+    $('#u-resp').className = 'respuesta';
+  };
+  $('#u-l1').onchange = () => { pinta(); apunta($('#u-reg'), 'gaceta.conf cambiado → <code>nginx -t</code> y <code>nginx -s reload</code>'); };
+  $('#u-l2').onchange = () => { pinta(); apunta($('#u-reg'), 'gaceta.ini cambiado → <code>docker compose restart php</code>'); };
+  pinta();
+};
+acciones.subir = async (b, s) => {
+  const mb = +$('input[name="foto"]:checked', s).value;
+  const l1 = +$('#u-l1').value, l2 = +$('#u-l2').value;
+  const icono = { 0.5: '🖼️', 3: '📸', 6: '🎞️' }[mb];
+  const resp = $('#u-resp'), r = $('#u-reg');
+  $$('.puerta', s).forEach(x => x.classList.remove('choca', 'pasa'));
+  b.disabled = true;
+  try {
+    await vuela(icono + ' ' + String(mb).replace('.', ',') + ' MB', $('#u-origen'), $('#u-nginx'), 'foto');
+    if (mb > l1) {
+      $('#u-nginx').classList.add('choca', 'tiembla');
+      await rebota('413', $('#u-nginx'), $('#u-origen'));
+      $('#u-nginx').classList.remove('tiembla');
+      resp.className = 'respuesta mal';
+      resp.innerHTML = '413 Request Entity Too Large<br>nginx<small>Ha chocado en la primera puerta: PHP ni se ha enterado.</small>';
+      apunta(r, `${mb} MB > ${l1}m de Nginx → 413`, 'mal');
+      return;
+    }
+    $('#u-nginx').classList.add('pasa');
+    await vuela(icono, $('#u-nginx'), $('#u-php'), 'foto');
+    if (mb > l2) {
+      $('#u-php').classList.add('choca', 'tiembla');
+      await rebota('✖', $('#u-php'), $('#u-origen'));
+      resp.className = 'respuesta mal';
+      resp.innerHTML = 'El archivo subido excede la directiva upload_max_filesize en php.ini.<small>Nginx la dejó pasar; ha chocado en la segunda puerta.</small>';
+      apunta(r, `${mb} MB > ${l2}M de PHP → la rechaza WordPress`, 'mal');
+      return;
+    }
+    $('#u-php').classList.add('pasa');
+    await vuela(icono, $('#u-php'), $('#u-wp'), 'foto');
+    $('#u-medios').insertAdjacentHTML('beforeend', `<span class="aparece">${icono}</span>`);
+    resp.className = 'respuesta bien';
+    resp.innerHTML = '✅ Subida a wp-content/uploads/2026/12/<small>Cabe por las dos puertas.</small>';
+    apunta(r, `${mb} MB ≤ ${l1}m (Nginx) y ≤ ${l2}M (PHP) → dentro`, 'bien');
+  } finally { b.disabled = false; }
+};
+
+/* ---------- 10 · Personalizar ---------- */
+prepara.s10 = () => {
+  const pinta = () => {
+    const d = $('#z-desc').value.trim();
+    $('#z-cab').innerHTML = $('#z-titulo').value.replace(/</g, '&lt;') + (d ? ` <small style="font-weight:400;opacity:.8">· ${d.replace(/</g, '&lt;')}</small>` : '');
+  };
+  $('#z-titulo').oninput = pinta;
+  $('#z-desc').oninput = pinta;
+};
+acciones.esc = (b, s) => {
+  $$('aside button', s).forEach(x => x.classList.toggle('sel', x === b));
+  $$('.zona-wp > div', s).forEach(x => x.hidden = x.dataset.v !== b.dataset.v);
+};
+acciones.tema = (b, s) => {
+  $$('.tema', s).forEach(x => x.classList.toggle('sel', x === b));
+  const estilos = [['#111', '#fbfaf3', 'Georgia, serif'], ['#111', '#f9f9f9', 'system-ui'], ['#000', '#a4e6bd', 'Trebuchet MS, sans-serif'], ['#28303d', '#d1e4dd', 'Verdana, sans-serif']][b.dataset.t];
+  $('#z-cab').style.background = estilos[0];
+  $('#z-cuerpo').style.background = estilos[1];
+  $('#z-cuerpo').style.fontFamily = estilos[2];
+  apunta($('#z-reg'), `Tema activo: ${b.textContent.trim()}. Las noticias no cambian: están en la base de datos`, 'bien');
+};
+acciones.plugin = async b => {
+  const p = b.dataset.p, r = $('#z-reg');
+  if (p === 'malo') {
+    b.disabled = true;
+    apunta(r, 'Activando «Galería Mega Gratis»…', 'ojo');
+    await espera(700);
+    $('#z-web').innerHTML = '<div class="critico tiembla">Ha habido un error crítico en esta web.<br><small style="font-size:15px;color:#2271b1">Aprende más sobre la depuración en WordPress.</small></div>';
+    apunta(r, '$ docker compose logs php', 'info');
+    apunta(r, 'PHP Fatal error: Uncaught Error: Call to undefined function mega_galeria_init() in /var/www/gaceta/wp-content/plugins/mega-galeria/mega.php:12', 'mal');
+    apunta(r, 'Arreglo: quitar esa carpeta de wp-content/plugins/. Lo que no se usa, se borra.', 'ojo');
+    return;
+  }
+  const activo = b.textContent === 'Desactivar';
+  b.textContent = activo ? 'Activar' : 'Desactivar';
+  if (p === 'hello') {
+    $('#z-hello')?.remove();
+    if (!activo) $('#z-cuerpo').insertAdjacentHTML('afterbegin', '<div id="z-hello" class="aparece" style="text-align:right;font-style:italic;color:#666">Hello, Dolly, well, hello, Dolly</div>');
+  }
+  apunta(r, `${p} ${activo ? 'desactivado (sigue en el disco: si no se usa, bórralo)' : 'activado'}`, activo ? 'ojo' : 'bien');
+};
+
+/* ---------- 11 · Por dentro ---------- */
+let rol = 'admin', editorFuera = false;
+prepara.s11 = () => { rol = 'admin'; editorFuera = false; };
+acciones.usuario = (b, s) => {
+  rol = b.dataset.u;
+  $$('.usuario', s).forEach(x => x.classList.toggle('sel', x === b));
+  $('#d-resp').className = 'respuesta';
+  $('#d-resp').textContent = `Has entrado como ${rol === 'admin' ? 'directora (Administrador)' : 'redaccion (Editor)'}`;
+};
+acciones.menu = b => {
+  const m = b.dataset.m, resp = $('#d-resp');
+  const prohibido = (rol === 'editor' && ['Plugins', 'Usuarios', 'Editor'].includes(m)) || (m === 'Editor' && editorFuera);
+  resp.classList.remove('tiembla'); void resp.offsetWidth;
+  if (prohibido) {
+    resp.className = 'respuesta mal tiembla';
+    resp.innerHTML = '403 · Lo siento, no tienes permisos para acceder a esta página.' + (m === 'Editor' && editorFuera ? '<small>El editor de ficheros ya no existe para nadie: ni para el administrador.</small>' : '<small>El Editor publica y modera, pero no instala ni crea usuarios.</small>');
+  } else {
+    resp.className = 'respuesta bien';
+    resp.innerHTML = '✔ ' + b.textContent + (m === 'Editor' ? '<small>Desde aquí se puede escribir PHP en el tema… y si roban esta cuenta, también el atacante.</small>' : '');
+  }
+};
+acciones.define = async b => {
+  $('#d-hueco1').innerHTML = ''; $('#d-hueco2').innerHTML = '';
+  const dentro = b.dataset.d === '1';
+  const linea = `<div class="nueva aparece${dentro ? '' : ' inutil'}">define( '<span class="tapado">▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒</span>', true );</div>`;
+  $(dentro ? '#d-hueco1' : '#d-hueco2').innerHTML = linea;
+  await espera(500);
+  editorFuera = dentro;
+  $('#d-editor').classList.toggle('oculto', dentro);
+  $('#d-resp').className = 'respuesta ' + (dentro ? 'bien' : 'mal');
+  $('#d-resp').innerHTML = dentro ? 'El editor de ficheros desaparece del escritorio<small>Ni siquiera el administrador puede escribir PHP desde el navegador.</small>'
+    : 'No hace nada: el editor sigue en Herramientas<small>Después de «That\'s all, stop editing!» WordPress ya ha arrancado.</small>';
+};
+acciones.sal = () => {
+  const letras = 'abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!#%&*+-=?@^_|~';
+  let t = '';
+  for (let i = 0; i < 40; i++) t += letras[Math.floor(Math.random() * letras.length)];
+  $('#d-sal').innerHTML = `define( 'AUTH_KEY', '<span class="aparece">${t}</span>' );`;
+};
+
+/* ---------- 12 · Por fuera ---------- */
+const ataques = [
+  { abierto: ['200', 'system.listMethods → la lista de métodos. Un robot prueba 500 contraseñas en una sola petición'], cierra: 'exacta' },
+  { abierto: ['200', 'Página en blanco… hoy. El día que PHP falle, el navegador recibe las contraseñas en texto'], cierra: 'exacta' },
+  { abierto: ['200', '«Versión 7.1»: ya saben qué fallos buscar'], cierra: 'exacta' },
+  { abierto: ['200', 'DB_PASSWORD=… Ficheros ocultos (.env, .git) descargados tal cual'], cierra: 'regex' },
+  { abierto: ['200', 'SE-EJECUTA: alguien subió un .php disfrazado de foto y el servidor lo ejecuta'], cierra: 'regex' },
+  { abierto: ['200', 'La entrada «Hola, mundo»'], cierra: null },
+];
+prepara.s12 = () => {
+  const pinta = () => {
+    const on = $('#f-puerta').checked;
+    $('#f-portero').classList.toggle('abierto', !on);
+    $('#f-estado').textContent = on ? 'con reglas deny' : 'abierto';
+    $('#f-orden').disabled = !on;
+  };
+  $('#f-puerta').onchange = pinta;
+  pinta();
+};
+acciones.atacar = async b => {
+  const a = ataques[b.dataset.i], r = $('#f-reg'), portero = $('#f-portero');
+  const reglas = $('#f-puerta').checked, antes = $('#f-orden').checked;
+  const cerrada = a.cierra && reglas && (a.cierra === 'exacta' || antes);
+  await vuela(b.textContent, b, portero, '', 600);
+  if (cerrada) {
+    portero.classList.remove('rebota'); void portero.offsetWidth; portero.classList.add('rebota');
+    await rebota('403', portero, b);
+    apunta(r, `${b.textContent} → <b>403 Forbidden</b>`, 'bien');
+    return;
+  }
+  await vuela(b.textContent.split(' ')[1], portero, $('#f-reg'), a.cierra ? 'error' : 'vuelta', 500);
+  let nota = a.abierto[1];
+  if (a.cierra === 'regex' && reglas && !antes) nota += ' <b>(la regla está, pero detrás de location ~ \\.php$: Nginx usa la primera expresión que coincide)</b>';
+  apunta(r, `${b.textContent} → ${a.abierto[0]} · ${nota}`, a.cierra ? 'mal' : 'bien');
+};
+
+/* ---------- 13 · DokuWiki ---------- */
+let filas = 1;
+prepara.s13 = () => { filas = 1; };
+acciones['guardar-pagina'] = async (b, s) => {
+  const t = $('#k-pagina').value.trim() || 'Sin título';
+  const nombre = t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+  b.disabled = true;
+  try {
+    await Promise.all([vuela('INSERT INTO gz_posts', b, $('#k-wp'), '', 800), vuela(nombre + '.txt', b, $('#k-doku'), 'foto', 800)]);
+    filas++;
+    $('#k-wp').insertAdjacentHTML('beforeend', `<div class="fila-tabla aparece"><span>${filas}</span><span>${t.replace(/</g, '&lt;')}</span><span>page</span></div>`);
+    $('#k-doku').insertAdjacentHTML('beforeend', `<span class="fichero-txt aparece">📄 barrio/${nombre}.txt</span>`);
+    apunta($('#k-reg'), `WordPress: una fila más en la tabla · DokuWiki: un fichero de texto más (<code>data/pages/barrio/${nombre}.txt</code>)`);
+  } finally { b.disabled = false; }
+};
+acciones['copia-wiki'] = () => {
+  const r = $('#k-reg');
+  apunta(r, '📰 WordPress: volcar la base de datos + copiar wp-content/ + wp-config.php', 'ojo');
+  apunta(r, '📚 DokuWiki: copiar la carpeta. No hay base de datos que volcar', 'bien');
+};
+acciones['leer-data'] = async b => {
+  const r = $('#k-reg');
+  await vuela('GET /data/pages/wiki/dokuwiki.txt', b, $('#k-doku'), 'error', 700);
+  $('#k-doku').classList.add('tiembla');
+  apunta(r, 'Si Nginx no cierra <code>data/</code> y <code>conf/</code>, las páginas (y los usuarios) se descargan como texto: es lo primero que pide su manual de seguridad. Qué cerrar y cómo, en el apartado 12 de la web.', 'mal');
+  await espera(500);
+  $('#k-doku').classList.remove('tiembla');
+};
+
+/* ---------- 14 · Laboratorio ---------- */
+const casillas = [
+  ['— Sesión 1 · Instalarlo —'],
+  ['La base gaceta y gaceta_app, con permisos solo en ella', 'Apartado 2 de la web'],
+  ['wp-config.php: gaceta_app, claves y sales únicas, prefijo ≠ wp_', 'Apartado 5'],
+  ['WordPress instalado: título, descripción y portada por HTTPS', 'Apartados 5 y 6.2'],
+  ['— Sesión 2 · Configurarlo y asegurarlo —'],
+  ['Enlaces permanentes /%postname%/: /hola-mundo/ da 200', 'Apartado 7 (diap. 8)'],
+  ['Se puede subir un fichero de 10 MB (Nginx y PHP de acuerdo)', 'Apartado 8 (diap. 9)'],
+  ['Un solo administrador (no «admin») y «redaccion» como editor', 'Apartado 10 (diap. 11)'],
+  ['Sin editor de ficheros (▒▒▒) y wp-config.php en ▒▒▒', 'Apartado 11.1 (diap. 7 y 11)'],
+  ['xmlrpc.php cerrado (403)', 'Apartado 11.2 (diap. 12)'],
+  ['PHP en uploads no se ejecuta; wp-config.php y readme.html, cerrados', 'Apartado 11.2 (diap. 12)'],
+  ['Otro CMS: DokuWiki en wiki.localhost, sin install.php y con data/ cerrada', 'Apartado 12 (diap. 13)'],
+];
+let hechas = 0;
+function pintaLab() {
+  let n = 0, pista = false;
+  $('#l-checks').innerHTML = casillas.map(([t, p]) => {
+    if (!p) return `<li class="grupo">${t}</li>`;
+    n++;
+    if (n <= hechas) return `<li><span class="v">✔</span> ${t}</li>`;
+    const extra = pista ? '' : `<span class="pista">💡 ${p}</span>`;
+    pista = true;
+    return `<li><span class="x">✘</span> ${t}${extra}</li>`;
+  }).join('') + `<li class="grupo">Resultado: ${hechas} de 10</li>`;
+  $('#l-nota').textContent = hechas;
+}
+prepara.s14 = () => { hechas = 0; pintaLab(); };
+acciones['lab-paso'] = () => {
+  if (hechas < 10) hechas++;
+  pintaLab();
+  $('#l-nota').parentElement.classList.remove('aparece'); void $('#l-nota').offsetWidth;
+  $('#l-nota').parentElement.classList.add('aparece');
+};
+acciones['lab-sesion'] = () => { hechas = 3; pintaLab(); };
+
+/* ---------- arranque ---------- */
+secciones.forEach(s => prepara[s.id]?.());
+const inicio = secciones.findIndex(s => '#' + s.id === location.hash);
+abre(inicio < 0 ? 0 : inicio);
+</script>
+</body>
+</html>
