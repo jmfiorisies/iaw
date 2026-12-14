@@ -115,13 +115,9 @@ nav:
           - "UD4 · PHP con Nginx y PHP-FPM": unidades/ud04-1-bateria/
           - "UD5 · Python con Nginx y Gunicorn": unidades/ud05-1-bateria/
           - "UD6 · MariaDB y Git": unidades/ud06-1-bateria/
-          - "UD7 · WordPress y DokuWiki": unidades/ud07-1-bateria/
-          - "UD8 · WordPress con WP-CLI": unidades/ud08-1-bateria/
-          - "UD9 · Nextcloud y Keycloak: un solo login": unidades/ud09-1-bateria/
-          - "UD10 · La cuenta de AWS, en un script": unidades/ud10-1-bateria/
-          - "UD11 · La web del club, en contenedores": unidades/ud11-1-bateria/
       - Prácticas:
           - "P2 · Radio Marea (UD4–UD6)": practicas/p2-radio-marea/
+          - "P3 · Ola Brava: la web y las cuentas (UD7–UD9)": practicas/p3-ola-brava/
   - Referencia Tecnológica:
       - "Árbol tecnológico completo": https://jmfiorisies.github.io/tech/
       - "HTTP / TLS": https://jmfiorisies.github.io/tech/http-tls/
